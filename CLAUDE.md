@@ -5,7 +5,7 @@ This is the SC4MP API of the SimCity 4 Multiplayer Project: a web API and server
 ## This repository
 
 - The code is in `sc4mpapi.py`. Keep the existing endpoints and their responses backward compatible, since released launchers and the website use them.
-- `core/` is a copy of the shared code from sc4mp-client and sc4mp-server. It may be older than theirs; don't change it here on its own, and say in the PR if a change needs a newer core.
+- `core/` is a copy of the shared code from sc4mp-client and sc4mp-server. It follows their `main`: when they change it, the Drift workflow opens a "Sync core/" PR here. Don't change it here on its own, and say in the PR if a change needs a newer core.
 - **Testing:** there are no automated tests. Run the API (`python sc4mpapi.py`, see API.md) and check the endpoints you changed. It
   scans the official servers (`SC4MP_SERVERS`); to test against a local server, change that for the test only and don't commit it.
 
