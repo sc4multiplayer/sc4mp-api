@@ -5,7 +5,7 @@ This is the SC4MP API of the SimCity 4 Multiplayer Project: a web API and server
 ## This repository
 
 - The code is in `sc4mpapi.py`. Keep the existing endpoints and their responses backward compatible, since released launchers and the website use them.
-- `core/` is a copy of the shared code from sc4mp-client and sc4mp-server. It may be older than theirs; don't change it here on its own, and say in the PR if a change needs a newer core.
+- `core/` is a copy of the shared code from sc4mp-client and sc4mp-server. It follows their `main`: when they change it, the Drift workflow opens a "Sync core/" PR here. Don't change it here on its own, and say in the PR if a change needs a newer core.
 - **Testing:** there are no automated tests. Run the API (`python sc4mpapi.py`, see API.md) and check the endpoints you changed. It
   scans the official servers (`SC4MP_SERVERS`); to test against a local server, change that for the test only and don't commit it.
 
@@ -35,9 +35,11 @@ about this repository; where it's more specific, it wins.
    they run on their own (eg. scheduled tasks).
 7. **Answer reviews** on the same branch: make the changes asked for, and reply to each comment saying what changed, or answering it.
 
-When an org member opens an issue and no one has pushed a branch for it 10 minutes later, the GitHub bot decides whether it can do it,
-and if so opens the pull request itself. When someone mentions @claude, the bot works on its own `claude/...` branch and can't open pull
-requests: it posts a link instead, and the person who asked opens the PR from it. That's fine; follow the other steps.
+When an org member opens an issue and no one has pushed a branch for it 10 minutes later, the GitHub bot decides whether it can do it, and
+if so opens the pull request itself (add the `no bot` label to keep it off an issue, eg. an idea that needs discussing first). When someone
+mentions @claude, the bot works on its own `claude/...` branch and can't open pull requests: it posts a link instead, and the person who
+asked opens the PR from it. That's fine; follow the other steps. When a PR Claude made is opened, or its tests fail, the bot checks it and
+may push fixes to its branch, so pull before changing the branch again.
 
 If something isn't clear at any step, don't guess. Ask in a comment on the issue or PR and stop there, without making the change. That
 also goes for agents running unattended (eg. scheduled tasks and the GitHub bot), who can't ask anyone directly.
@@ -118,10 +120,11 @@ Python (the launcher, server, API and invites):
   visible. Anything visible also needs checking on Windows (and Windows 7 where it matters).
 - **Say what you couldn't test.** If you can't run the tests, build, or check something on Windows or in game (eg. you're the GitHub bot
   or a cloud session), say so in the PR and list what still needs checking by hand. Never claim a test you didn't run.
-- **Label what testing a PR needs.** When you open one, add a `needs test: <kind>` label for each kind of test it needs, so anyone can
-  see what's left: `build` (eg. the DLL's Build workflow or `docker build`), `automated` (the repository's tests), `by hand` (eg. running
-  the API or opening the website in a browser), `Windows`, `Windows 7` or `in game`. When a test is done and passes, swap its label for
-  `tested: <kind>`. If one fails, add `tested: failed` and say in a comment what failed. Only add a `tested:` label for a test you ran.
+- **Label what testing a PR needs.** When you open one, add a `needs test: <kind>` label for each kind of test it needs, so anyone can see
+  what's left: `build` (eg. the DLL's Build workflow or `docker build`), `automated` (the repository's tests), `by hand` (eg. running the
+  API or opening the website in a browser), `Windows`, `Windows 7` or `in game`. When a test is done and passes, swap its label for
+  `tested: <kind>` (the GitHub bot does this for `automated`, and for `build` in the DLL, when CI finishes). If one fails, add
+  `tested: failed` and say in a comment what failed. Only add a `tested:` label for a test you ran.
 - **Only add an automated test that would catch a real bug.** Check it fails without your change and passes with it, and say so in the
   PR. Test behaviour that matters to players and hosts (savegames, syncing, the protocol, safety checks) through the real code, eg. a real
   server and real files, rather than mocking the thing being tested.
