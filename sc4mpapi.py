@@ -333,7 +333,9 @@ def water_under(image, city, water):
 def read_region_config(path):
 	"""Reads a region's `config.bmp`: each tile's position and size (reddish pixels are small tiles, greenish medium and bluish large, like SC4)."""
 
-	with Image.open(path) as image:
+	# Only as a BMP, since the file comes from any server the API finds
+	#  -> otherwise Pillow guesses the format and any of its decoders can be made to read it
+	with Image.open(path, formats=["BMP"]) as image:
 		if max(image.size) > SC4MP_CONFIG_MAX_SIZE:
 			raise ValueError(f"The region's config.bmp is too large ({image.size[0]}x{image.size[1]}).")
 		image = image.convert("RGB")
