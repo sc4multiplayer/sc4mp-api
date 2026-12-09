@@ -200,6 +200,13 @@ def is_snow(r, g, b):
 def clean_city_image(data):
 	"""Makes the opaque black background some region view images have (SC4's empty city image) transparent. Returns the PNG, the share of the city covered in snow, its most common land and water colors, and whether it was the empty city image."""
 
+	# Animated PNGs are refused before they're opened
+	#  -> while opening one, Pillow (before 13.0) fills a canvas of the size the file claims, before any size check,
+	#     so a tiny image in a savegame from any server could make the API use gigabytes of memory
+	#  -> SC4's region view images are never animated
+	if b"acTL" in data:
+		raise ValueError("The region view image is animated.")
+
 	image = Image.open(io.BytesIO(data))
 	if max(image.size) > SC4MP_IMAGE_MAX_SIZE:
 		raise ValueError(f"The region view image is too large ({image.size[0]}x{image.size[1]}).")
