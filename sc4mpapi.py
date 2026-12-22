@@ -466,7 +466,10 @@ def region_map_layout(checksums, tiles=None):
 	cities = []
 	for checksum in checksums:
 		city = load_city(checksum)
-		if city and "error" not in city and (SC4MP_CITIES_PATH / f"{checksum}.png").exists():
+		# Only cities of a size SC4 uses (small, medium or large)
+		#  -> the size comes from the savegame, and the map goes over each of a city's tiles, so a crafted size
+		#     of thousands of tiles would make each map use gigabytes of memory
+		if city and "error" not in city and city.get("size") in (1, 2, 4) and (SC4MP_CITIES_PATH / f"{checksum}.png").exists():
 			city["checksum"] = checksum
 			cities.append(city)
 	if not cities:
