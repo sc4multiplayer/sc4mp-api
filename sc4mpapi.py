@@ -466,7 +466,13 @@ def region_map_layout(checksums, tiles=None):
 	cities = []
 	for checksum in checksums:
 		city = load_city(checksum)
-		if city and "error" not in city and (SC4MP_CITIES_PATH / f"{checksum}.png").exists():
+		# Only cities of a size SC4 uses (small, medium or large), inside the largest region that's read, with a picture no bigger than the largest that's read
+		#  -> the size and position come from the savegame, and the map goes over each of a city's tiles and is drawn
+		#     as one image, so a crafted size, or a position thousands of tiles away, would make each map use gigabytes of memory
+		#  -> no region is bigger than `SC4MP_CONFIG_MAX_SIZE` tiles each way, the largest `config.bmp` that's read
+		#  -> the picture's width and height are read from the start of the PNG, which can say another size than the one
+		#     `clean_city_image` checked, and the map is made big enough to fit them
+		if city and "error" not in city and city.get("size") in (1, 2, 4) and city["x"] + city["size"] <= SC4MP_CONFIG_MAX_SIZE and city["y"] + city["size"] <= SC4MP_CONFIG_MAX_SIZE and max(city["width"], city["height"]) <= SC4MP_IMAGE_MAX_SIZE and (SC4MP_CITIES_PATH / f"{checksum}.png").exists():
 			city["checksum"] = checksum
 			cities.append(city)
 	if not cities:
